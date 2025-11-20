@@ -24,11 +24,21 @@ class AuthenticatedSessionController extends Controller
      */
     public function store(LoginRequest $request): RedirectResponse
     {
-        $request->authenticate();
+    $request->authenticate();
 
-        $request->session()->regenerate();
+    $request->session()->regenerate();
 
-        return redirect()->intended(route('dashboard', absolute: false));
+    // AUTO REDIRECT BERDASARKAN ROLE
+    if (auth()->user()->role === 'MANAGER') {
+        return redirect()->intended(route('manager.dashboard'));
+    }
+
+    if (auth()->user()->role === 'HOST') {
+        return redirect()->intended(route('host.upload'));
+    }
+
+    // Fallback jika role tidak dikenali
+    return redirect()->intended(route('dashboard'));
     }
 
     /**
